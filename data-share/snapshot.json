@@ -1,7 +1,7 @@
 {
  "QQQ": {
   "sym": "QQQ",
-  "name": "纳斯达克100ETF-Invesco",
+  "name": "QQQ",
   "price": 650.99,
   "ath": 762.86,
   "athDate": "2026-10-06",
@@ -13,8 +13,8 @@
   "chg": 2.69,
   "peTTM": 25.11,
   "peFwd": 18.86,
-  "time": "2026-11-27",
-  "src": "eastmoney"
+  "time": "Nov 27, 2026",
+  "src": "nasdaq"
  },
  "SPY": {
   "sym": "SPY",
@@ -29,7 +29,7 @@
   "dd52": -6.82,
   "chg": 1.62,
   "peTTM": 22.4,
-  "peFwd": 18.04,
+  "peFwd": 18.05,
   "time": "2026-11-27",
   "src": "eastmoney"
  },
