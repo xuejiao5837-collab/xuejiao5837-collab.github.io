@@ -30,6 +30,8 @@
   .up { color:#c0392b; font-weight:600; }
   .down { color:#1e8449; }
   .mono { font-variant-numeric:tabular-nums; color:#666; }
+  .explain p { font-size:13px; line-height:1.95; color:#444; margin:0 0 10px; }
+  .explain b { color:#185FA5; }
   .notes { font-size:12px; color:#777; line-height:1.9; padding:2px 4px; }
   .notes b { color:#555; }
   footer { margin-top:22px; padding-top:14px; border-top:1px solid #e6e2d8; font-size:11.5px; color:#999; line-height:1.8; }
@@ -41,7 +43,7 @@
   <p class="backlink"><a href="index.html#share">← 返回「数据共享」</a></p>
   <h1>杠杆 ETF 与普通指数长期收益对比</h1>
   <p class="sub">2倍做多半导体 · 半导体 · 2倍做多纳指 · 纳指100 · 标普500 · 3倍做多标普500　|　数据截至 2026-11-27（美东收盘）</p>
-  <div class="insight"><strong>结论先行：</strong>从 2007 年起算（UPRO 于 2009-06-25 成立，按成立日起算），累计收益最高的是 <b>3倍做多标普500 UPRO +10767%</b>，其次为 <b>2倍做多半导体 USD +6498%</b>、<b>2倍做多纳指 QLD +5996%</b>；同期标普500 SPY 为 +638%。若统一从 2009-06-25 起算，USD 以 +22027% 反超 UPRO 的 +10767%。代价是极端波动：USD 最大回撤 -88.6%，UPRO -76.8%，而 SPY 为 -55.2%。</div>
+  <div class="insight"><strong>结论先行：</strong><b>注意起点不同：</b>下表默认 2007 起算，但 UPRO 实际从 2009-06-25 才有数据；点上方「2009-06-25 共同起点」才是公平对比——此时 SPY 为 +973%（10.7 倍），UPRO 为 +10767%（108.7 倍）。<br>从 2007 年起算（UPRO 于 2009-06-25 成立，按成立日起算），累计收益最高的是 <b>3倍做多标普500 UPRO +10767%</b>，其次为 <b>2倍做多半导体 USD +6498%</b>、<b>2倍做多纳指 QLD +5996%</b>；同期标普500 SPY 为 +638%。若统一从 2009-06-25 起算，USD 以 +22027% 反超 UPRO 的 +10767%。代价是极端波动：USD 最大回撤 -88.6%，UPRO -76.8%，而 SPY 为 -55.2%。</div>
 
   <div class="card">
     <div class="toolbar">
@@ -56,6 +58,16 @@
   <div class="card">
     <h2>收益明细（随上方起算点切换）</h2>
     <table id="statsTable"></table>
+    <p class="source">※ UPRO 于 2009-06-25 成立；在「2007 起算」视图中它的起点与其余标的相差约 2.5 年，并非同一区间。公平对比请切换到「2009-06-25 共同起点」。</p>
+  </div>
+
+  <div class="card">
+    <h2>为什么 3 倍不是「总收益 × 3」？</h2>
+    <div class="explain">
+      <p>杠杆 ETF 承诺的是<b>单日</b> 3 倍，不是整段区间的 3 倍。每天收盘后按当日涨跌重新平衡，长期结果是复利，不是单利。</p>
+      <p>以 2009-06-25 为例：标普500价格指数从 900.94 点涨到 7,297.49 点，涨幅 <b>710%（8.1 倍）</b>。若每天机械地做 3 倍复利，模拟结果为 <b>109.3 倍</b>；UPRO 实际为 <b>108.7 倍</b>，两者几乎吻合。而「总收益 ×3」的线性算法只有约 <b>22 倍</b>。</p>
+      <p>复利并非永远占便宜：2022 年标普500 跌 18.18%，UPRO 跌 56.84%；2020 年标普500 涨 18.33%，UPRO 只涨 10.09%。震荡和回撤会带来波动损耗，最终结果高度依赖路径。</p>
+    </div>
   </div>
 
   <div class="notes">
