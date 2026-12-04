@@ -117,6 +117,16 @@
           <span id="statusHint" class="text-xs text-slate-500 text-center lg:text-right">
             已实时完成测算
           </span>
+          <button
+            id="btnReward"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 active:bg-amber-200 text-amber-800 border border-amber-200 font-semibold text-sm transition cursor-pointer select-none"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3" />
+            </svg>
+            <span>请我喝杯咖啡 · 打赏</span>
+          </button>
         </div>
       </div>
 
@@ -517,6 +527,24 @@
       </p>
       <span class="shrink-0">养老金年化收益一键测算器</span>
     </footer>
+  </div>
+
+  <!-- 打赏弹窗 -->
+  <div id="rewardModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="打赏作者">
+    <div id="rewardOverlay" class="absolute inset-0 bg-slate-900/50"></div>
+    <div class="relative bg-white rounded-3xl shadow-xl border border-slate-200/90 p-6 sm:p-8 max-w-sm w-full text-center">
+      <button id="btnCloseReward" type="button" aria-label="关闭" class="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+      <h3 class="text-lg font-bold text-slate-900">请我喝杯咖啡 ☕</h3>
+      <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">如果这个测算器帮到了你，欢迎随意打赏支持。</p>
+      <img src="reward-wechat.png" alt="微信收款码" class="mx-auto mt-5 w-56 sm:w-60 h-auto rounded-2xl border border-slate-200" />
+      <p class="text-xs text-slate-500 mt-4 leading-relaxed">
+        手机端：长按二维码 → 识别 → 输入金额即可。<br>
+        电脑端：打开微信「扫一扫」扫描上方二维码。
+      </p>
+      <p class="text-[11px] text-slate-400 mt-2">打赏完全自愿，金额随意。感谢每一份支持 🙏</p>
+    </div>
   </div>
 
   <script>
@@ -1101,9 +1129,20 @@
       ui.btnExportCsv.addEventListener('click', exportScheduleCsv);
     }
 
+    function attachRewardListeners() {
+      const modal = document.getElementById('rewardModal');
+      const open = () => modal.classList.remove('hidden');
+      const close = () => modal.classList.add('hidden');
+      document.getElementById('btnReward').addEventListener('click', open);
+      document.getElementById('btnCloseReward').addEventListener('click', close);
+      document.getElementById('rewardOverlay').addEventListener('click', close);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       syncAllInputs();
       attachControlListeners();
+      attachRewardListeners();
       renderDashboard(false);
     });
   </script>
