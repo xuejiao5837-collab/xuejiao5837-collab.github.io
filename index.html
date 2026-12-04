@@ -321,6 +321,7 @@
         <li><div class="row" onclick="openPage('fear')"><span class="num">xii</span><span class="word" data-i18n="m12">恐慌指数</span></div></li>
         <li><div class="row" onclick="openPage('invest')"><span class="num">xiii</span><span class="word" data-i18n="m13">投资版图</span></div></li>
         <li><div class="row" onclick="openPage('hot')"><span class="num">xiv</span><span class="word" data-i18n="m14">每日热榜</span></div></li>
+        <li><div class="row" onclick="openPage('pension')"><span class="num">xv</span><span class="word" data-i18n="m15">养老金测算</span></div></li>
       </ul>
     </nav>
   </header>
@@ -689,6 +690,7 @@ const I18N = {
       m12:"恐慌指数",
       m13:"投资版图",
       m14:"每日热榜",
+      m15:"养老金测算",
       rw_sub:"如果这个网站、这些文章或小工具有帮到你，请我喝杯咖啡 ☕",
       rw_tip:"手机端：长按二维码 → 识别图中二维码 → 输入金额即可打赏。<br>电脑端：打开微信「扫一扫」，扫描上面的二维码。",
       rw_note:"* 打赏完全自愿，金额随意。感谢每一份支持 🙏"},
@@ -729,6 +731,8 @@ const I18N = {
       m11:"Driving in Europe",
       m12:"Fear & Greed",
       m13:"Investments",
+      m14:"Daily hot list",
+      m15:"Pension calculator",
       rw_sub:"If this site, the essays or the tools helped you, buy me a coffee ☕",
       rw_tip:"On mobile: long-press the QR code → recognize it → enter any amount to tip.<br>On desktop: open WeChat scan and point it at the code above.",
       rw_note:"* Tipping is entirely voluntary. Thank you for every bit of support 🙏"},
@@ -769,6 +773,8 @@ const I18N = {
       m11:"Autofahren in Europa",
       m12:"Angst & Gier",
       m13:"Investitionen",
+      m14:"Tages-Trends",
+      m15:"Rentenrechner",
       rw_sub:"Wenn dir diese Website, die Texte oder die Tools geholfen haben, gönn mir einen Kaffee ☕",
       rw_tip:"Am Handy: QR-Code lange drücken → erkennen → beliebigen Betrag senden.<br>Am Computer: WeChat-Scan öffnen und auf den Code oben richten.",
       rw_note:"* Trinkgeld ist völlig freiwillig. Danke für jede Unterstützung 🙏"}
@@ -825,6 +831,7 @@ function openPage(name){
   if(name==="fear"){ window.open("fear-greed.html","_blank"); return; }
   if(name==="invest"){ window.open("invest-charts.html","_blank"); return; }
   if(name==="hot"){ window.open("daily-hot.html","_blank"); return; }
+  if(name==="pension"){ window.open("pension-calculator.html","_blank"); return; }
   if(name==="fear"){ window.open("fear-greed.html","_blank"); return; }
   if(name==="invest"){ window.open("invest-charts.html","_blank"); return; }
   if(name==="hot"){ window.open("daily-hot.html","_blank"); return; }

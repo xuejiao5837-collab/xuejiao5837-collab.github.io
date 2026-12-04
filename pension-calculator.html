@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>养老金年化收益一键测算器</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <!-- Fonts: Inter & Noto Sans SC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --accent-teal: #0f766e;
+      --accent-teal-dark: #115e59;
+      --accent-blue: #2563eb;
+      --accent-amber: #d97706;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    /* Custom range slider styling */
+    input[type="range"].calc-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].calc-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #0f766e;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"].calc-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+      background: #115e59;
+    }
+
+    input[type="range"].calc-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #0f766e;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    @keyframes pulseHighlight {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.35); }
+      50% { transform: scale(1.015); box-shadow: 0 0 0 8px rgba(15, 118, 110, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(15, 118, 110, 0); }
+    }
+
+    .highlight-pulse {
+      animation: pulseHighlight 0.45s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-teal-100 selection:text-teal-900">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+    <!-- Top Header & One-Click Action Bar -->
+    <header class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="space-y-2 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-semibold border border-teal-200/70">
+            <span>动态现金流净现值（NPV = 0）二分法自动反推 IRR</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900">
+            养老金年化收益一键测算器
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+            支持自定义起缴年龄、退休起领年龄、寿命上限、缴费与养老金递增率，拖动滑块、输入数值或点击下方一键测试按钮，自动生成
+            <span class="font-semibold text-slate-800">实际年化收益（IRR）</span>、累计现金流曲线与逐年明细。
+          </p>
+        </div>
+
+        <div class="flex flex-col items-stretch sm:items-center lg:items-end gap-2.5 shrink-0">
+          <button
+            id="btnGenerateIrr"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-teal-700 hover:bg-teal-800 active:bg-teal-900 text-white font-bold text-base shadow-md shadow-teal-700/20 transition cursor-pointer select-none"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span>一键生成养老金年化收益</span>
+          </button>
+          <span id="statusHint" class="text-xs text-slate-500 text-center lg:text-right">
+            已实时完成测算
+          </span>
+        </div>
+      </div>
+
+      <!-- Preset One-Click Test Buttons -->
+      <div class="mt-6 pt-5 border-t border-slate-100">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+          一键场景测试按钮（点击立即切换参数并重新计算）
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            data-preset="78_2"
+            class="preset-trigger px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-teal-50 hover:text-teal-800 hover:border-teal-300 text-slate-700 border border-slate-200 transition cursor-pointer"
+          >
+            一键测试：78岁 · 年增2%
+          </button>
+          <button
+            type="button"
+            data-preset="80_2"
+            class="preset-trigger px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-teal-50 hover:text-teal-800 hover:border-teal-300 text-slate-700 border border-slate-200 transition cursor-pointer"
+          >
+            一键测试：80岁 · 年增2%
+          </button>
+          <button
+            type="button"
+            data-preset="80_3"
+            class="preset-trigger px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-teal-50 hover:text-teal-800 hover:border-teal-300 text-slate-700 border border-slate-200 transition cursor-pointer"
+          >
+            一键测试：80岁 · 年增3%
+          </button>
+          <button
+            type="button"
+            data-preset="85_2"
+            class="preset-trigger px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-teal-50 hover:text-teal-800 hover:border-teal-300 text-slate-700 border border-slate-200 transition cursor-pointer"
+          >
+            一键测试：85岁 · 年增2%
+          </button>
+          <button
+            type="button"
+            data-preset="90_3"
+            class="preset-trigger px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-teal-50 hover:text-teal-800 hover:border-teal-300 text-slate-700 border border-slate-200 transition cursor-pointer"
+          >
+            一键测试：90岁 · 年增3%
+          </button>
+          <button
+            type="button"
+            data-preset="reset"
+            class="preset-trigger px-4 py-2.5 rounded-xl text-sm font-medium bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 transition cursor-pointer"
+          >
+            重置默认参数
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Auto-Generated Core KPI Cards -->
+    <section aria-label="核心测算结果" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+      <!-- Primary KPI: 实际年化收益（IRR） -->
+      <div id="irrHighlightCard" class="bg-gradient-to-br from-teal-700 to-emerald-800 text-white rounded-3xl p-5 shadow-md flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-teal-100">实际年化收益（IRR）</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-white/15 text-teal-50 font-medium">自动计算</span>
+        </div>
+        <div class="my-3">
+          <div id="kpiIrr" class="text-3xl sm:text-4xl font-extrabold tracking-tight">+0.15%</div>
+          <p id="kpiIrrSub" class="text-xs text-teal-100/90 mt-1">
+            25–78岁（53年）全周期名义年化
+          </p>
+        </div>
+        <div id="kpiBreakEven" class="text-xs text-teal-100/85 border-t border-white/15 pt-2">
+          回本年龄：推算中
+        </div>
+      </div>
+
+      <!-- KPI 2: 累计总缴费（元） -->
+      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between">
+        <span class="text-xs font-semibold text-slate-500">累计总缴费（元）</span>
+        <div class="my-2">
+          <div id="kpiTotalPaid" class="text-2xl sm:text-3xl font-bold text-slate-900">¥1,333,630</div>
+          <p id="kpiPaySpan" class="text-xs text-slate-500 mt-1">25岁至65岁（共交 40 年）</p>
+        </div>
+        <div id="kpiLastPaid" class="text-xs text-slate-400 border-t border-slate-100 pt-2">
+          末年单年缴费：¥74,020
+        </div>
+      </div>
+
+      <!-- KPI 3: 累计总领取（元） -->
+      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between">
+        <span class="text-xs font-semibold text-slate-500">累计总领取（元）</span>
+        <div class="my-2">
+          <div id="kpiTotalReceived" class="text-2xl sm:text-3xl font-bold text-blue-700">¥1,376,120</div>
+          <p id="kpiReceiveSpan" class="text-xs text-slate-500 mt-1">65岁至78岁（共领 13 年）</p>
+        </div>
+        <div id="kpiRetireMonthly" class="text-xs text-slate-400 border-t border-slate-100 pt-2">
+          65岁首月起领：¥7,812 / 月
+        </div>
+      </div>
+
+      <!-- KPI 4: 净现金流差额（领 − 交） & 总领/总交倍数 -->
+      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between">
+        <span class="text-xs font-semibold text-slate-500">净现金流差额（领 − 交）</span>
+        <div class="my-2">
+          <div id="kpiNetDiff" class="text-2xl sm:text-3xl font-bold text-emerald-600">+¥42,491</div>
+          <p class="text-xs text-slate-500 mt-1">累计领取减去累计缴费名义差额</p>
+        </div>
+        <div id="kpiRatio" class="text-xs text-slate-500 font-medium border-t border-slate-100 pt-2">
+          总领 / 总交倍数：1.03 倍
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace: Parameter Inputs + Interactive Chart -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+      <!-- Parameter Controls -->
+      <section aria-label="参数设置面板" class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">测算参数设置</h2>
+            <p class="text-xs text-slate-500 mt-0.5">拖动滑块或直接输入数字，结果自动生成</p>
+          </div>
+          <span id="spanBadge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200/70">
+            交40年 · 领13年
+          </span>
+        </div>
+
+        <!-- 1. 起缴年龄 -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="numStartAge" class="text-sm font-semibold text-slate-700">
+              1. 起缴年龄（岁）
+            </label>
+            <div class="relative w-28">
+              <input
+                id="numStartAge"
+                type="number"
+                min="18"
+                max="45"
+                step="1"
+                value="25"
+                class="w-full pl-2.5 pr-8 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">岁</span>
+            </div>
+          </div>
+          <input id="rngStartAge" type="range" min="18" max="45" step="1" value="25" class="calc-slider" />
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>18岁</span>
+            <span>默认 25岁</span>
+            <span>45岁</span>
+          </div>
+        </div>
+
+        <!-- 2. 退休起领年龄 -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="numRetireAge" class="text-sm font-semibold text-slate-700">
+              2. 退休起领年龄（岁）
+            </label>
+            <div class="relative w-28">
+              <input
+                id="numRetireAge"
+                type="number"
+                min="55"
+                max="70"
+                step="1"
+                value="65"
+                class="w-full pl-2.5 pr-8 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">岁</span>
+            </div>
+          </div>
+          <input id="rngRetireAge" type="range" min="55" max="70" step="1" value="65" class="calc-slider" />
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>55岁</span>
+            <span>默认 65岁</span>
+            <span>70岁</span>
+          </div>
+        </div>
+
+        <!-- 3. 活到多少岁（寿命上限） -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="numLifeAge" class="text-sm font-semibold text-slate-700">
+              3. 活到多少岁（寿命上限）
+            </label>
+            <div class="relative w-28">
+              <input
+                id="numLifeAge"
+                type="number"
+                min="65"
+                max="100"
+                step="1"
+                value="78"
+                class="w-full pl-2.5 pr-8 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">岁</span>
+            </div>
+          </div>
+          <input id="rngLifeAge" type="range" min="65" max="100" step="1" value="78" class="calc-slider" />
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>65岁</span>
+            <span>默认 78岁</span>
+            <span>100岁</span>
+          </div>
+        </div>
+
+        <!-- 4. 首年缴费金额 -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="numPayY1" class="text-sm font-semibold text-slate-700">
+              4. 首年缴费金额（元/年）
+            </label>
+            <div class="relative w-32">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">¥</span>
+              <input
+                id="numPayY1"
+                type="number"
+                min="1000"
+                max="100000"
+                step="100"
+                value="11040"
+                class="w-full pl-7 pr-2.5 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
+          </div>
+          <input id="rngPayY1" type="range" min="1000" max="100000" step="100" value="11040" class="calc-slider" />
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>¥1,000</span>
+            <span>默认 ¥11,040</span>
+            <span>¥100,000</span>
+          </div>
+        </div>
+
+        <!-- 5. 每年缴费递增率 -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="numPayG" class="text-sm font-semibold text-slate-700">
+              5. 每年缴费递增率（%）
+            </label>
+            <div class="relative w-28">
+              <input
+                id="numPayG"
+                type="number"
+                min="0"
+                max="15"
+                step="0.5"
+                value="5.0"
+                class="w-full pl-2.5 pr-7 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
+            </div>
+          </div>
+          <input id="rngPayG" type="range" min="0" max="15" step="0.5" value="5.0" class="calc-slider" />
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>0%</span>
+            <span>默认 5.0%</span>
+            <span>15%</span>
+          </div>
+        </div>
+
+        <!-- 6. 当前月均养老金基准 -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="numPenNow" class="text-sm font-semibold text-slate-700">
+              6. 当前月均养老金基准（元/月）
+            </label>
+            <div class="relative w-32">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">¥</span>
+              <input
+                id="numPenNow"
+                type="number"
+                min="500"
+                max="30000"
+                step="50"
+                value="3537.8"
+                class="w-full pl-7 pr-2.5 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
+          </div>
+          <input id="rngPenNow" type="range" min="500" max="30000" step="50" value="3537.8" class="calc-slider" />
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>¥500</span>
+            <span>默认 ¥3,537.8</span>
+            <span>¥30,000</span>
+          </div>
+        </div>
+
+        <!-- 7. 每年养老金递增率 -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="numPenG" class="text-sm font-semibold text-slate-700">
+              7. 每年养老金递增率（%）
+            </label>
+            <div class="relative w-28">
+              <input
+                id="numPenG"
+                type="number"
+                min="0"
+                max="10"
+                step="0.5"
+                value="2.0"
+                class="w-full pl-2.5 pr-7 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
+            </div>
+          </div>
+          <input id="rngPenG" type="range" min="0" max="10" step="0.5" value="2.0" class="calc-slider" />
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>0%</span>
+            <span>默认 2.0%</span>
+            <span>10%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chart Panel -->
+      <section aria-label="累计现金流对比图" class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 flex flex-col justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">累计现金流累计对比图</h2>
+            <p id="chartCaption" class="text-xs text-slate-500 mt-0.5">
+              对比累计缴费、累计领取与净现金流差额随年龄演进轨迹
+            </p>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-teal-50 text-teal-800 border border-teal-200/70 text-xs font-semibold self-start">
+            <span>自动 IRR：</span>
+            <span id="chartIrrBadge">+0.15%</span>
+          </div>
+        </div>
+
+        <div class="relative w-full h-[360px] sm:h-[440px]">
+          <canvas id="cashFlowChart"></canvas>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span>图例：蓝线为累计缴费，绿线为累计领取，橙虚线为净现金流差额（领 − 交）。</span>
+          <span>求解方法：年度净现值 NPV(r) = 0 二分法</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Collapsible Annual Cash Flow Table + CSV Export -->
+    <section aria-label="逐年现金流明细表" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">逐年现金流明细表</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            支持展开查看每年缴费与领取金额、累计值及净差额，并可一键导出 CSV 文件
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="btnExportCsv"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200/80 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+            </svg>
+            <span>导出 CSV</span>
+          </button>
+          <button
+            id="btnToggleSchedule"
+            type="button"
+            aria-expanded="false"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            <span id="toggleScheduleText">展开逐年明细表</span>
+            <svg id="toggleScheduleArrow" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="scheduleWrapper" class="hidden mt-5 overflow-x-auto border border-slate-200 rounded-2xl">
+        <table class="min-w-full divide-y divide-slate-200 text-left text-xs sm:text-sm">
+          <thead class="bg-slate-50 text-slate-600 font-semibold">
+            <tr>
+              <th class="px-4 py-3 whitespace-nowrap">序号 / 年份</th>
+              <th class="px-4 py-3 whitespace-nowrap">年龄</th>
+              <th class="px-4 py-3 whitespace-nowrap">阶段</th>
+              <th class="px-4 py-3 text-right whitespace-nowrap">当年缴费（元）</th>
+              <th class="px-4 py-3 text-right whitespace-nowrap">当年领取（元）</th>
+              <th class="px-4 py-3 text-right whitespace-nowrap">累计缴费（元）</th>
+              <th class="px-4 py-3 text-right whitespace-nowrap">累计领取（元）</th>
+              <th class="px-4 py-3 text-right whitespace-nowrap">累计净差额（元）</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleTableBody" class="divide-y divide-slate-100 bg-white text-slate-700"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="mt-6 px-2 text-xs text-slate-400 leading-relaxed flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <p>
+        提示：测算结果基于您设定的名义参数自动生成，未扣除通货膨胀；实际养老金以参保地退休当年官方核定为准。
+      </p>
+      <span class="shrink-0">养老金年化收益一键测算器</span>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * Default simulation configuration matching all prompt specifications.
+     */
+    const DEFAULT_CONFIG = {
+      startAge: 25,     // 18 - 45
+      retireAge: 65,    // 55 - 70
+      lifeAge: 78,      // 65 - 100
+      payY1: 11040,     // 1,000 - 100,000 RMB/year
+      payG: 5.0,        // 0 - 15%
+      penNow: 3537.8,   // 500 - 30,000 RMB/month
+      penG: 2.0         // 0 - 10%
+    };
+
+    const BOUNDS = {
+      startAge: { min: 18, max: 45, isFloat: false },
+      retireAge: { min: 55, max: 70, isFloat: false },
+      lifeAge: { min: 65, max: 100, isFloat: false },
+      payY1: { min: 1000, max: 100000, isFloat: false },
+      payG: { min: 0, max: 15, isFloat: true },
+      penNow: { min: 500, max: 30000, isFloat: true },
+      penG: { min: 0, max: 10, isFloat: true }
+    };
+
+    let config = { ...DEFAULT_CONFIG };
+    let cashFlowChart = null;
+    let scheduleExpanded = false;
+    let latestSimulation = null;
+
+    const ui = {
+      btnGenerateIrr: document.getElementById('btnGenerateIrr'),
+      statusHint: document.getElementById('statusHint'),
+      irrHighlightCard: document.getElementById('irrHighlightCard'),
+      kpiIrr: document.getElementById('kpiIrr'),
+      kpiIrrSub: document.getElementById('kpiIrrSub'),
+      kpiBreakEven: document.getElementById('kpiBreakEven'),
+      kpiTotalPaid: document.getElementById('kpiTotalPaid'),
+      kpiPaySpan: document.getElementById('kpiPaySpan'),
+      kpiLastPaid: document.getElementById('kpiLastPaid'),
+      kpiTotalReceived: document.getElementById('kpiTotalReceived'),
+      kpiReceiveSpan: document.getElementById('kpiReceiveSpan'),
+      kpiRetireMonthly: document.getElementById('kpiRetireMonthly'),
+      kpiNetDiff: document.getElementById('kpiNetDiff'),
+      kpiRatio: document.getElementById('kpiRatio'),
+      spanBadge: document.getElementById('spanBadge'),
+      chartCaption: document.getElementById('chartCaption'),
+      chartIrrBadge: document.getElementById('chartIrrBadge'),
+      btnExportCsv: document.getElementById('btnExportCsv'),
+      btnToggleSchedule: document.getElementById('btnToggleSchedule'),
+      toggleScheduleText: document.getElementById('toggleScheduleText'),
+      toggleScheduleArrow: document.getElementById('toggleScheduleArrow'),
+      scheduleWrapper: document.getElementById('scheduleWrapper'),
+      scheduleTableBody: document.getElementById('scheduleTableBody'),
+
+      controls: {
+        startAge: { num: document.getElementById('numStartAge'), rng: document.getElementById('rngStartAge') },
+        retireAge: { num: document.getElementById('numRetireAge'), rng: document.getElementById('rngRetireAge') },
+        lifeAge: { num: document.getElementById('numLifeAge'), rng: document.getElementById('rngLifeAge') },
+        payY1: { num: document.getElementById('numPayY1'), rng: document.getElementById('rngPayY1') },
+        payG: { num: document.getElementById('numPayG'), rng: document.getElementById('rngPayG') },
+        penNow: { num: document.getElementById('numPenNow'), rng: document.getElementById('rngPenNow') },
+        penG: { num: document.getElementById('numPenG'), rng: document.getElementById('rngPenG') }
+      }
+    };
+
+    function clampNum(val, min, max) {
+      return Math.min(Math.max(val, min), max);
+    }
+
+    function fmtMoney(amount, decimals = 0) {
+      if (!Number.isFinite(amount)) return '¥0';
+      return new Intl.NumberFormat('zh-CN', {
+        style: 'currency',
+        currency: 'CNY',
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      }).format(amount);
+    }
+
+    function fmtSignedMoney(amount) {
+      if (!Number.isFinite(amount)) return '¥0';
+      const prefix = amount > 0 ? '+' : amount < 0 ? '-' : '';
+      return prefix + fmtMoney(Math.abs(amount), 0);
+    }
+
+    function fmtPercent(decimalRate) {
+      if (!Number.isFinite(decimalRate)) return 'N/A';
+      const pct = decimalRate * 100;
+      const sign = pct > 0 ? '+' : '';
+      return `${sign}${pct.toFixed(2)}%`;
+    }
+
+    /**
+     * Solve IRR via binary search where NPV(r) = sum_{k=1..N} CF_k / (1 + r)^k = 0.
+     */
+    function solveIrrBinarySearch(netCashFlows) {
+      const hasOutflow = netCashFlows.some((cf) => cf < 0);
+      const hasInflow = netCashFlows.some((cf) => cf > 0);
+      if (!hasOutflow || !hasInflow) {
+        return NaN;
+      }
+
+      const npv = (rate) => {
+        if (rate <= -0.9999) return Number.POSITIVE_INFINITY;
+        let total = 0;
+        let discountFactor = 1;
+        const growth = 1 + rate;
+        for (let i = 0; i < netCashFlows.length; i++) {
+          discountFactor *= growth;
+          total += netCashFlows[i] / discountFactor;
+        }
+        return total;
+      };
+
+      let low = -0.50;
+      let high = 0.50;
+      let fLow = npv(low);
+      let fHigh = npv(high);
+
+      let expandSteps = 0;
+      while (fLow * fHigh > 0 && expandSteps < 14) {
+        if (fLow < 0) {
+          low = Math.max(-0.99, low - 0.25);
+          fLow = npv(low);
+        } else {
+          high = high + 0.50;
+          fHigh = npv(high);
+        }
+        expandSteps++;
+      }
+
+      if (fLow * fHigh > 0) {
+        return NaN;
+      }
+
+      for (let step = 0; step < 100; step++) {
+        const mid = (low + high) / 2;
+        const fMid = npv(mid);
+        if (fMid > 0) {
+          low = mid;
+        } else {
+          high = mid;
+        }
+      }
+
+      return (low + high) / 2;
+    }
+
+    /**
+     * Run full pension cash flow simulation from startAge to lifeAge.
+     */
+    function runSimulation(cfg) {
+      const startAge = clampNum(Math.round(Number(cfg.startAge) || 25), 18, 45);
+      const retireAge = clampNum(Math.round(Number(cfg.retireAge) || 65), 55, 70);
+      const lifeAge = clampNum(Math.round(Number(cfg.lifeAge) || 78), 65, 100);
+      const payY1 = clampNum(Number(cfg.payY1) || 0, 0, 1000000);
+      const payG = clampNum(Number(cfg.payG) || 0, 0, 50) / 100;
+      const penNow = clampNum(Number(cfg.penNow) || 0, 0, 100000);
+      const penG = clampNum(Number(cfg.penG) || 0, 0, 50) / 100;
+
+      // Contribution years: from startAge up to retireAge (effective contribution years >= 0)
+      const effectiveRetireAge = Math.max(startAge, retireAge);
+      const payYears = Math.max(0, effectiveRetireAge - startAge);
+
+      // Payout years: from effectiveRetireAge up to lifeAge
+      const effectiveLifeAge = Math.max(effectiveRetireAge, lifeAge);
+      const receiveYears = Math.max(0, effectiveLifeAge - effectiveRetireAge);
+      const totalYears = Math.max(1, effectiveLifeAge - startAge);
+
+      // Initial monthly pension at retirement grows from current baseline along pension growth rate
+      const retireMonthly = penNow * Math.pow(1 + penG, payYears);
+      const retireAnnual = retireMonthly * 12;
+
+      let cumPaid = 0;
+      let cumReceived = 0;
+      let lastPaid = 0;
+      let lastMonthly = retireMonthly;
+      let breakEvenAge = null;
+
+      const netCashFlows = [];
+      const rows = [];
+
+      // Initial point at startAge
+      rows.push({
+        yearIndex: 0,
+        age: startAge,
+        phase: '起缴起点',
+        annualPaid: 0,
+        annualReceived: 0,
+        cumPaid: 0,
+        cumReceived: 0,
+        netDiff: 0
+      });
+
+      for (let k = 1; k <= totalYears; k++) {
+        const currentAge = startAge + k;
+        let annualPaid = 0;
+        let annualReceived = 0;
+        let phase = '';
+
+        if (k <= payYears) {
+          annualPaid = payY1 * Math.pow(1 + payG, k - 1);
+          lastPaid = annualPaid;
+          phase = '缴费期';
+        } else if (currentAge <= effectiveLifeAge && receiveYears > 0) {
+          const receiveIdx = k - payYears - 1;
+          const monthlyThisYear = retireMonthly * Math.pow(1 + penG, receiveIdx);
+          annualReceived = monthlyThisYear * 12;
+          lastMonthly = monthlyThisYear;
+          phase = '领取期';
+        } else {
+          phase = '结算期';
+        }
+
+        cumPaid += annualPaid;
+        cumReceived += annualReceived;
+        const netDiff = cumReceived - cumPaid;
+
+        if (breakEvenAge === null && cumPaid > 0 && cumReceived >= cumPaid && k > payYears) {
+          breakEvenAge = currentAge;
+        }
+
+        netCashFlows.push(annualReceived - annualPaid);
+
+        rows.push({
+          yearIndex: k,
+          age: currentAge,
+          phase,
+          annualPaid,
+          annualReceived,
+          cumPaid,
+          cumReceived,
+          netDiff
+        });
+      }
+
+      const netDiffTotal = cumReceived - cumPaid;
+      const ratio = cumPaid > 0 ? cumReceived / cumPaid : 0;
+      const irr = solveIrrBinarySearch(netCashFlows);
+
+      return {
+        startAge,
+        retireAge: effectiveRetireAge,
+        lifeAge: effectiveLifeAge,
+        payYears,
+        receiveYears,
+        totalYears,
+        retireMonthly,
+        retireAnnual,
+        lastPaid,
+        lastMonthly,
+        cumPaid,
+        cumReceived,
+        netDiffTotal,
+        ratio,
+        breakEvenAge,
+        irr,
+        rows
+      };
+    }
+
+    function syncAllInputs() {
+      Object.keys(BOUNDS).forEach((key) => {
+        const ctrl = ui.controls[key];
+        const val = config[key];
+        ctrl.num.value = val;
+        ctrl.rng.value = val;
+      });
+    }
+
+    function renderDashboard(pulse = false) {
+      const sim = runSimulation(config);
+      latestSimulation = sim;
+
+      const irrStr = fmtPercent(sim.irr);
+      ui.kpiIrr.textContent = irrStr;
+      ui.chartIrrBadge.textContent = irrStr;
+      ui.kpiIrrSub.textContent = `${sim.startAge}–${sim.lifeAge}岁（${sim.totalYears}年）全周期名义年化`;
+
+      if (sim.receiveYears === 0) {
+        ui.kpiBreakEven.textContent = '当前寿命未超过退休年龄，尚无领取现金流';
+      } else if (sim.breakEvenAge) {
+        ui.kpiBreakEven.textContent = `累计回本年龄：约 ${sim.breakEvenAge} 岁`;
+      } else {
+        ui.kpiBreakEven.textContent = `截至 ${sim.lifeAge} 岁尚未累计回本`;
+      }
+
+      if (pulse) {
+        ui.irrHighlightCard.classList.remove('highlight-pulse');
+        void ui.irrHighlightCard.offsetWidth;
+        ui.irrHighlightCard.classList.add('highlight-pulse');
+      }
+
+      ui.kpiTotalPaid.textContent = fmtMoney(sim.cumPaid);
+      ui.kpiPaySpan.textContent = `${sim.startAge}岁至${sim.retireAge}岁（共交 ${sim.payYears} 年）`;
+      ui.kpiLastPaid.textContent = `末年单年缴费：${fmtMoney(sim.lastPaid)}`;
+
+      ui.kpiTotalReceived.textContent = fmtMoney(sim.cumReceived);
+      ui.kpiReceiveSpan.textContent = `${sim.retireAge}岁至${sim.lifeAge}岁（共领 ${sim.receiveYears} 年）`;
+      ui.kpiRetireMonthly.textContent = `${sim.retireAge}岁首月起领：${fmtMoney(sim.retireMonthly, 1)} / 月`;
+
+      ui.kpiNetDiff.textContent = fmtSignedMoney(sim.netDiffTotal);
+      ui.kpiNetDiff.className = `text-2xl sm:text-3xl font-bold ${
+        sim.netDiffTotal >= 0 ? 'text-emerald-600' : 'text-rose-600'
+      }`;
+      ui.kpiRatio.textContent = `总领 / 总交倍数：${sim.ratio.toFixed(2)} 倍`;
+
+      ui.spanBadge.textContent = `交${sim.payYears}年 · 领${sim.receiveYears}年`;
+      ui.chartCaption.textContent = `${sim.startAge}岁起缴 → ${sim.retireAge}岁退休 → ${sim.lifeAge}岁结算（共 ${sim.totalYears} 年）累计现金流轨迹`;
+
+      updateCashFlowChart(sim);
+
+      if (scheduleExpanded) {
+        renderScheduleTable(sim.rows);
+      }
+
+      const timestamp = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+      ui.statusHint.textContent = `已自动生成（${timestamp}）· 寿终 ${sim.lifeAge} 岁 · 年增 ${config.penG.toFixed(1)}%`;
+    }
+
+    function updateCashFlowChart(sim) {
+      const labels = sim.rows.map((r) => `${r.age}岁`);
+      const paidData = sim.rows.map((r) => Math.round(r.cumPaid));
+      const receivedData = sim.rows.map((r) => Math.round(r.cumReceived));
+      const netData = sim.rows.map((r) => Math.round(r.netDiff));
+
+      if (!cashFlowChart) {
+        const ctx = document.getElementById('cashFlowChart').getContext('2d');
+        cashFlowChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: '累计领取（元）',
+                data: receivedData,
+                borderColor: '#0f766e',
+                backgroundColor: 'rgba(15, 118, 110, 0.12)',
+                borderWidth: 2.8,
+                fill: true,
+                tension: 0.25,
+                pointRadius: 0,
+                pointHoverRadius: 5
+              },
+              {
+                label: '累计缴费（元）',
+                data: paidData,
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.06)',
+                borderWidth: 2.5,
+                fill: false,
+                tension: 0.25,
+                pointRadius: 0,
+                pointHoverRadius: 5
+              },
+              {
+                label: '净现金流差额（领 − 交）',
+                data: netData,
+                borderColor: '#d97706',
+                borderDash: [5, 5],
+                borderWidth: 2,
+                fill: false,
+                tension: 0.25,
+                pointRadius: 0,
+                pointHoverRadius: 5
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+              mode: 'index',
+              intersect: false
+            },
+            plugins: {
+              legend: {
+                position: 'top',
+                labels: {
+                  usePointStyle: true,
+                  boxWidth: 8,
+                  padding: 16,
+                  font: {
+                    size: 12,
+                    family: "'Inter', 'Noto Sans SC', sans-serif"
+                  }
+                }
+              },
+              tooltip: {
+                backgroundColor: 'rgba(15, 23, 42, 0.94)',
+                padding: 12,
+                cornerRadius: 12,
+                callbacks: {
+                  label: (context) => {
+                    const v = context.parsed.y || 0;
+                    return ` ${context.dataset.label}：${fmtMoney(v)}`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { maxTicksLimit: 12, font: { size: 11 } }
+              },
+              y: {
+                grid: { color: '#f1f5f9' },
+                ticks: {
+                  font: { size: 11 },
+                  callback: (val) => {
+                    if (Math.abs(val) >= 10000) {
+                      return `¥${(val / 10000).toFixed(0)}万`;
+                    }
+                    return `¥${val}`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      } else {
+        cashFlowChart.data.labels = labels;
+        cashFlowChart.data.datasets[0].data = receivedData;
+        cashFlowChart.data.datasets[1].data = paidData;
+        cashFlowChart.data.datasets[2].data = netData;
+        cashFlowChart.update('none');
+      }
+    }
+
+    function renderScheduleTable(rows) {
+      const bodyHtml = rows
+        .filter((r) => r.yearIndex > 0)
+        .map((r) => {
+          const netStyle = r.netDiff >= 0 ? 'text-emerald-600 font-semibold' : 'text-rose-600 font-medium';
+          const badgeStyle =
+            r.phase === '缴费期'
+              ? 'bg-blue-50 text-blue-700 border-blue-200'
+              : r.phase === '领取期'
+              ? 'bg-teal-50 text-teal-700 border-teal-200'
+              : 'bg-slate-100 text-slate-600 border-slate-200';
+          return `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="px-4 py-2.5 whitespace-nowrap text-slate-500">第 ${r.yearIndex} 年</td>
+              <td class="px-4 py-2.5 whitespace-nowrap font-medium text-slate-900">${r.age} 岁</td>
+              <td class="px-4 py-2.5 whitespace-nowrap">
+                <span class="inline-block px-2 py-0.5 text-xs rounded-md border ${badgeStyle}">${r.phase}</span>
+              </td>
+              <td class="px-4 py-2.5 whitespace-nowrap text-right">${r.annualPaid > 0 ? fmtMoney(r.annualPaid) : '—'}</td>
+              <td class="px-4 py-2.5 whitespace-nowrap text-right">${r.annualReceived > 0 ? fmtMoney(r.annualReceived) : '—'}</td>
+              <td class="px-4 py-2.5 whitespace-nowrap text-right">${fmtMoney(r.cumPaid)}</td>
+              <td class="px-4 py-2.5 whitespace-nowrap text-right">${fmtMoney(r.cumReceived)}</td>
+              <td class="px-4 py-2.5 whitespace-nowrap text-right ${netStyle}">${fmtSignedMoney(r.netDiff)}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      ui.scheduleTableBody.innerHTML = bodyHtml;
+    }
+
+    function exportScheduleCsv() {
+      if (!latestSimulation) return;
+      const headers = [
+        '推进年数',
+        '年龄',
+        '阶段',
+        '当年缴费(元)',
+        '当年领取(元)',
+        '累计缴费(元)',
+        '累计领取(元)',
+        '累计净差额(元)'
+      ];
+      const csvLines = [headers.join(',')];
+
+      latestSimulation.rows
+        .filter((r) => r.yearIndex > 0)
+        .forEach((r) => {
+          csvLines.push(
+            [
+              r.yearIndex,
+              r.age,
+              `"${r.phase}"`,
+              r.annualPaid.toFixed(2),
+              r.annualReceived.toFixed(2),
+              r.cumPaid.toFixed(2),
+              r.cumReceived.toFixed(2),
+              r.netDiff.toFixed(2)
+            ].join(',')
+          );
+        });
+
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `养老金现金流明细_${latestSimulation.startAge}岁起_${latestSimulation.retireAge}岁退_${latestSimulation.lifeAge}岁止.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      ui.statusHint.textContent = '已导出逐年现金流 CSV 文件';
+    }
+
+    function attachControlListeners() {
+      Object.keys(BOUNDS).forEach((key) => {
+        const { min, max, isFloat } = BOUNDS[key];
+        const { num, rng } = ui.controls[key];
+
+        rng.addEventListener('input', (e) => {
+          const parsed = isFloat ? parseFloat(e.target.value) : parseInt(e.target.value, 10);
+          if (!Number.isFinite(parsed)) return;
+          config[key] = clampNum(parsed, min, max);
+          num.value = config[key];
+          renderDashboard(false);
+        });
+
+        num.addEventListener('input', (e) => {
+          const raw = e.target.value;
+          if (raw === '' || raw === '-') return;
+          const parsed = isFloat ? parseFloat(raw) : parseInt(raw, 10);
+          if (!Number.isFinite(parsed)) return;
+          config[key] = clampNum(parsed, min, max);
+          rng.value = config[key];
+          renderDashboard(false);
+        });
+
+        num.addEventListener('blur', (e) => {
+          const parsed = isFloat ? parseFloat(e.target.value) : parseInt(e.target.value, 10);
+          const safeVal = Number.isFinite(parsed) ? clampNum(parsed, min, max) : DEFAULT_CONFIG[key];
+          config[key] = safeVal;
+          num.value = safeVal;
+          rng.value = safeVal;
+          renderDashboard(false);
+        });
+      });
+
+      ui.btnGenerateIrr.addEventListener('click', () => {
+        renderDashboard(true);
+      });
+
+      document.querySelectorAll('.preset-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const code = btn.getAttribute('data-preset');
+          if (code === '78_2') {
+            config.lifeAge = 78;
+            config.penG = 2.0;
+          } else if (code === '80_2') {
+            config.lifeAge = 80;
+            config.penG = 2.0;
+          } else if (code === '80_3') {
+            config.lifeAge = 80;
+            config.penG = 3.0;
+          } else if (code === '85_2') {
+            config.lifeAge = 85;
+            config.penG = 2.0;
+          } else if (code === '90_3') {
+            config.lifeAge = 90;
+            config.penG = 3.0;
+          } else if (code === 'reset') {
+            config = { ...DEFAULT_CONFIG };
+          }
+          syncAllInputs();
+          renderDashboard(true);
+        });
+      });
+
+      ui.btnToggleSchedule.addEventListener('click', () => {
+        scheduleExpanded = !scheduleExpanded;
+        ui.btnToggleSchedule.setAttribute('aria-expanded', String(scheduleExpanded));
+        ui.toggleScheduleText.textContent = scheduleExpanded ? '收起逐年明细表' : '展开逐年明细表';
+        ui.toggleScheduleArrow.style.transform = scheduleExpanded ? 'rotate(180deg)' : 'rotate(0deg)';
+        ui.scheduleWrapper.classList.toggle('hidden', !scheduleExpanded);
+        if (scheduleExpanded && latestSimulation) {
+          renderScheduleTable(latestSimulation.rows);
+        }
+      });
+
+      ui.btnExportCsv.addEventListener('click', exportScheduleCsv);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncAllInputs();
+      attachControlListeners();
+      renderDashboard(false);
+    });
+  </script>
+</body>
+</html>
