@@ -1,41 +1,41 @@
 {
  "QQQ": {
   "sym": "QQQ",
-  "name": "QQQ",
-  "price": 654.56,
+  "name": "纳斯达克100ETF-Invesco",
+  "price": 654.41,
   "ath": 762.86,
   "athDate": "2026-10-06",
   "athAll": 762.86,
   "athAllDate": "2026-10-06",
   "w52": 762.86,
-  "dd": -14.2,
-  "dd52": -14.2,
-  "chg": -2.62,
+  "dd": -14.22,
+  "dd52": -14.22,
+  "chg": -2.64,
   "peTTM": 25.25,
   "peFwd": 18.8,
-  "time": "Dec 4, 2026",
-  "src": "nasdaq"
+  "time": "2026-12-04",
+  "src": "eastmoney"
  },
  "SPY": {
   "sym": "SPY",
-  "name": "SPY",
-  "price": 728.14,
+  "name": "标普500ETF-SPDR",
+  "price": 728.08,
   "ath": 741.32,
   "athDate": "2026-12-02",
   "athAll": 781.62,
   "athAllDate": "2026-10-06",
   "w52": 781.62,
-  "dd": -1.78,
-  "dd52": -6.84,
-  "chg": -1.49,
+  "dd": -1.79,
+  "dd52": -6.85,
+  "chg": -1.5,
   "peTTM": 22.4,
   "peFwd": 17.99,
-  "time": "Dec 4, 2026",
-  "src": "nasdaq"
+  "time": "2026-12-04",
+  "src": "eastmoney"
  },
  "VGT": {
   "sym": "VGT",
-  "name": "VGT",
+  "name": "信息科技指数ETF-Vanguard",
   "price": 105.3,
   "ath": 130.66,
   "athDate": "2026-10-06",
@@ -46,13 +46,13 @@
   "dd52": -19.41,
   "chg": -3.43,
   "peTTM": 23.7,
-  "peFwd": 15.48,
-  "time": "Dec 4, 2026",
-  "src": "nasdaq"
+  "peFwd": 15.41,
+  "time": "2026-12-04",
+  "src": "eastmoney"
  },
  "SMH": {
   "sym": "SMH",
-  "name": "SMH",
+  "name": "半导体指数ETF-VanEck",
   "price": 440.79,
   "ath": 639.47,
   "athDate": "2026-10-06",
@@ -64,7 +64,7 @@
   "chg": -6.05,
   "peTTM": 22.11,
   "peFwd": 13.07,
-  "time": "Dec 4, 2026",
-  "src": "nasdaq"
+  "time": "2026-12-04",
+  "src": "eastmoney"
  }
 }
