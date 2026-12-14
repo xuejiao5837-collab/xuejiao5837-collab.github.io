@@ -11,8 +11,8 @@
   "dd": -16.03,
   "dd52": -16.03,
   "chg": 1.26,
-  "peTTM": 24.62,
-  "peFwd": 18.45,
+  "peTTM": 24.56,
+  "peFwd": 18.26,
   "time": "2026-12-11",
   "src": "eastmoney"
  },
@@ -28,8 +28,8 @@
   "dd": -4.86,
   "dd52": -9.77,
   "chg": 0.25,
-  "peTTM": 21.58,
-  "peFwd": 17.42,
+  "peTTM": 21.64,
+  "peFwd": 17.37,
   "time": "2026-12-11",
   "src": "eastmoney"
  },
@@ -52,19 +52,19 @@
  },
  "SMH": {
   "sym": "SMH",
-  "name": "半导体指数ETF-VanEck",
-  "price": 427.03,
+  "name": "SMH",
+  "price": 425.9,
   "ath": 639.47,
   "athDate": "2026-10-06",
   "athAll": 671.83,
   "athAllDate": "2026-06-22",
   "w52": 671.83,
-  "dd": -33.22,
-  "dd52": -36.44,
-  "chg": 3.27,
-  "peTTM": 21.35,
-  "peFwd": 12.6,
-  "time": "2026-12-11",
-  "src": "eastmoney"
+  "dd": -33.4,
+  "dd52": -36.61,
+  "chg": -0.26,
+  "peTTM": 21.36,
+  "peFwd": 12.58,
+  "time": "Dec 13, 2026 11:49 PM ET",
+  "src": "nasdaq"
  }
 }
